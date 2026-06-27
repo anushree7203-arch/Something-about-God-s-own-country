@@ -1,0 +1,97 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-coconut-green: #2E8B57;
+  --color-backwater-blue: #1E90FF;
+  --color-sand-beige: #F5F5DC;
+  --color-gold-accent: #D4AF37;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Playfair Display", "Outfit", "Inter", serif;
+}
+
+/* Custom global styles & Natural Tones Theme Utility Classes */
+html {
+  scroll-behavior: smooth;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.dark .glass {
+  background: rgba(26, 42, 34, 0.4);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.card-hover {
+  transition: all 0.3s ease;
+}
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px -5px rgba(46, 139, 87, 0.1), 0 8px 10px -6px rgba(46, 139, 87, 0.1);
+}
+
+.gold-text {
+  color: #D4AF37;
+}
+
+.green-bg {
+  background-color: #2E8B57;
+}
+
+.blue-text {
+  color: #1E90FF;
+}
+
+/* Custom scrollbar to match the premium nature aesthetic */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2E8B57;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #1f5d3a;
+}
+
+/* Support dark mode overrides for smooth scrollbar tracking */
+.dark ::-webkit-scrollbar-thumb {
+  background: #34d399;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #10b981;
+}
+
+/* Custom performance-optimized shimmer animation for image placeholders */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, rgba(229, 231, 235, 0.15) 25%, rgba(255, 255, 255, 0.4) 50%, rgba(229, 231, 235, 0.15) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s infinite linear;
+}
+
+.dark .animate-shimmer {
+  background: linear-gradient(90deg, rgba(20, 30, 25, 0.2) 25%, rgba(255, 255, 255, 0.08) 50%, rgba(20, 30, 25, 0.2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s infinite linear;
+}
