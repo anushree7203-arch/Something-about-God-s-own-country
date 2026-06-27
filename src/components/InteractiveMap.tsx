@@ -332,7 +332,7 @@ export default function InteractiveMap() {
 
                 {/* Map Paths */}
                 <g id="district-polygons">
-                  {mapDistricts.map((district) => {
+                  {mapDistricts.map((district, index) => {
                     const isSelected = district.id === selectedId;
                     const isHovered = hoveredDistrict?.id === district.id;
                     const isFilteredOut = !filteredDistricts.some((fd) => fd.id === district.id);
@@ -348,7 +348,7 @@ export default function InteractiveMap() {
                       strokeWidth = "2.5";
                     } else if (isHovered) {
                       fill = `url(#gradient-${district.region})`;
-                      stroke = "rgba(255, 255, 255, 0.8)";
+                      stroke = "rgba(255, 255, 255, 0.9)";
                       strokeWidth = "2";
                     } else if (isFilteredOut) {
                       fill = "rgba(100, 110, 105, 0.05)";
@@ -356,18 +356,35 @@ export default function InteractiveMap() {
                     }
 
                     return (
-                      <path
+                      <motion.path
                         key={district.id}
                         d={district.path}
                         fill={fill}
                         stroke={stroke}
                         strokeWidth={strokeWidth}
                         strokeLinejoin="round"
-                        className="transition-all duration-300 ease-out"
+                        className="transition-all duration-300"
                         style={{
                           cursor: "pointer",
-                          filter: isSelected ? "drop-shadow(0 4px 10px rgba(0,0,0,0.15))" : "none"
+                          transformOrigin: `${district.labelX}px ${district.labelY}px`,
                         }}
+                        initial={{ scale: 0.8, opacity: 0 }}
+                        animate={{ 
+                          scale: isFilteredOut ? 0.98 : 1, 
+                          opacity: isFilteredOut ? 0.3 : 1 
+                        }}
+                        transition={{ 
+                          type: "spring", 
+                          stiffness: 110, 
+                          damping: 15,
+                          delay: index * 0.03 
+                        }}
+                        whileHover={{ 
+                          scale: isSelected ? 1.01 : 1.05, 
+                          filter: "brightness(1.05) drop-shadow(0px 8px 16px rgba(0,0,0,0.15))",
+                          zIndex: 10
+                        }}
+                        whileTap={{ scale: 0.97 }}
                         onMouseMove={(e) => handleMouseMove(e, district)}
                         onMouseLeave={handleMouseLeave}
                         onMouseEnter={() => handleMouseEnter(district)}
@@ -379,7 +396,7 @@ export default function InteractiveMap() {
 
                 {/* Labels and Dots Layer */}
                 <g id="district-labels" style={{ pointerEvents: "none" }}>
-                  {mapDistricts.map((district) => {
+                  {mapDistricts.map((district, index) => {
                     const isSelected = district.id === selectedId;
                     const isHovered = hoveredDistrict?.id === district.id;
                     const isFilteredOut = !filteredDistricts.some((fd) => fd.id === district.id);
@@ -387,33 +404,65 @@ export default function InteractiveMap() {
                     if (isFilteredOut) return null;
 
                     return (
-                      <g key={`label-${district.id}`} className="transition-all duration-300">
+                      <g key={`label-${district.id}`}>
                         {/* City HQ marker dot */}
-                        <circle
+                        <motion.circle
                           cx={district.labelX}
                           cy={district.labelY - 12}
-                          r={isSelected || isHovered ? "4" : "2.5"}
+                          initial={{ scale: 0, opacity: 0 }}
+                          animate={{ 
+                            scale: isSelected || isHovered ? 1.4 : 1, 
+                            opacity: 1 
+                          }}
+                          transition={{ 
+                            type: "spring",
+                            stiffness: 200,
+                            damping: 10,
+                            delay: 0.3 + index * 0.02 
+                          }}
+                          r="3"
                           fill={isSelected ? "#D4AF37" : "#2E8B57"}
-                          className={`transition-all ${isSelected || isHovered ? "animate-pulse" : ""}`}
                         />
 
+                        {/* Animated pulse ring for active/hovered district */}
+                        {(isSelected || isHovered) && (
+                          <motion.circle
+                            cx={district.labelX}
+                            cy={district.labelY - 12}
+                            r="10"
+                            stroke={isSelected ? "#D4AF37" : "#2E8B57"}
+                            strokeWidth="1"
+                            fill="none"
+                            initial={{ scale: 0.5, opacity: 0.8 }}
+                            animate={{ scale: 1.8, opacity: 0 }}
+                            transition={{ 
+                              repeat: Infinity, 
+                              duration: 1.5, 
+                              ease: "easeOut" 
+                            }}
+                          />
+                        )}
+
                         {/* District short code label */}
-                        <text
+                        <motion.text
                           x={district.labelX}
                           y={district.labelY}
                           textAnchor="middle"
-                          className="font-mono font-bold text-[8px] tracking-tighter transition-all"
+                          initial={{ opacity: 0, y: district.labelY + 5 }}
+                          animate={{ opacity: 1, y: district.labelY }}
+                          transition={{ delay: 0.4 + index * 0.02 }}
+                          className="font-mono font-bold text-[8px] tracking-tighter"
                           style={{
                             fill: isSelected
-                              ? "var(--color-gold-accent)"
+                              ? "#B8860B"
                               : isHovered
-                              ? "currentColor"
+                              ? "#1A3A3A"
                               : "rgba(100,116,139, 0.8)",
                             fontSize: isSelected || isHovered ? "9px" : "8px"
                           }}
                         >
                           {district.shortCode}
-                        </text>
+                        </motion.text>
                       </g>
                     );
                   })}
@@ -466,10 +515,26 @@ export default function InteractiveMap() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeDistrict.id}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.3 }}
+                variants={{
+                  hidden: { opacity: 0, x: 15 },
+                  visible: {
+                    opacity: 1,
+                    x: 0,
+                    transition: {
+                      staggerChildren: 0.06,
+                      delayChildren: 0.05,
+                      duration: 0.35
+                    }
+                  },
+                  exit: {
+                    opacity: 0,
+                    x: -15,
+                    transition: { duration: 0.15 }
+                  }
+                }}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
                 className="bg-white dark:bg-[#14221B] rounded-[32px] overflow-hidden border border-[#2E8B57]/15 dark:border-white/5 shadow-xl flex flex-col h-full group"
               >
                 {/* Spotlight Image Header */}
@@ -510,7 +575,13 @@ export default function InteractiveMap() {
                 <div className="p-6 sm:p-8 flex-grow flex flex-col justify-between space-y-6">
                   
                   {/* Description */}
-                  <div className="space-y-2">
+                  <motion.div 
+                    variants={{
+                      hidden: { opacity: 0, y: 10 },
+                      visible: { opacity: 1, y: 0 }
+                    }}
+                    className="space-y-2"
+                  >
                     <div className="flex items-center gap-1 text-gray-400 dark:text-gray-500">
                       <Info className="w-3.5 h-3.5" />
                       <span className="font-sans font-bold text-[10px] uppercase tracking-widest">District Overview</span>
@@ -518,10 +589,16 @@ export default function InteractiveMap() {
                     <p className="font-sans text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
                       {activeDistrict.description}
                     </p>
-                  </div>
+                  </motion.div>
 
                   {/* Statistics Info Row */}
-                  <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-[#FAF9F5]/80 dark:bg-[#0D1411]/80 border border-gray-100 dark:border-white/5 shadow-inner">
+                  <motion.div 
+                    variants={{
+                      hidden: { opacity: 0, y: 10 },
+                      visible: { opacity: 1, y: 0 }
+                    }}
+                    className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-[#FAF9F5]/80 dark:bg-[#0D1411]/80 border border-gray-100 dark:border-white/5 shadow-inner"
+                  >
                     <div className="flex flex-col text-center sm:text-left">
                       <div className="flex items-center justify-center sm:justify-start gap-1 text-gray-400 dark:text-gray-500 mb-0.5">
                         <Landmark className="w-3.5 h-3.5 text-gold-accent" />
@@ -551,30 +628,45 @@ export default function InteractiveMap() {
                         {activeDistrict.population}
                       </span>
                     </div>
-                  </div>
+                  </motion.div>
 
                   {/* Tourism Highlights Grid */}
-                  <div className="space-y-3">
+                  <motion.div 
+                    variants={{
+                      hidden: { opacity: 0, y: 10 },
+                      visible: { opacity: 1, y: 0 }
+                    }}
+                    className="space-y-3"
+                  >
                     <span className="font-sans font-bold text-[10px] uppercase tracking-widest text-gray-400 dark:text-gray-500 block">
                       Must-Visit Highlights
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {activeDistrict.highlights.map((highlight, index) => (
-                        <div 
+                        <motion.div 
                           key={index}
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{ delay: index * 0.05 }}
                           className="flex items-center gap-2 px-3 py-2 bg-[#2E8B57]/5 dark:bg-emerald-500/5 border border-[#2E8B57]/10 dark:border-emerald-500/10 rounded-xl"
                         >
                           <CheckCircle className="w-3.5 h-3.5 text-gold-accent shrink-0" />
                           <span className="font-sans text-xs font-medium text-gray-700 dark:text-gray-300 truncate">
                             {highlight}
                           </span>
-                        </div>
+                        </motion.div>
                       ))}
                     </div>
-                  </div>
+                  </motion.div>
 
                   {/* Deep-Dive Action Trigger */}
-                  <div className="pt-4 border-t border-gray-100 dark:border-white/5">
+                  <motion.div 
+                    variants={{
+                      hidden: { opacity: 0, y: 10 },
+                      visible: { opacity: 1, y: 0 }
+                    }}
+                    className="pt-4 border-t border-gray-100 dark:border-white/5"
+                  >
                     <button
                       onClick={() => setShowModal(true)}
                       className="w-full py-3.5 bg-coconut-green dark:bg-emerald-500 text-white rounded-2xl text-xs font-sans font-bold uppercase tracking-wider hover:bg-[#21663f] dark:hover:bg-emerald-600 transition-colors shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer"
@@ -583,7 +675,7 @@ export default function InteractiveMap() {
                       <Eye className="w-4 h-4" />
                       Explore Deep-Dive Heritage
                     </button>
-                  </div>
+                  </motion.div>
 
                 </div>
               </motion.div>
